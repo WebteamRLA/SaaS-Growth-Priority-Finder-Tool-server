@@ -31,10 +31,14 @@
 html,
 body {
   margin: 0;
-  background: var(--color-canvas);
+  background: transparent;
   -webkit-font-smoothing: antialiased;
 }
 
 #root {
-  min-height: 100vh;
+  /* Sized to content, not the viewport — this app is almost always embedded
+     in a fixed-height iframe (see src/lib/iframeResize.js), so forcing a
+     min-height here would create dead space or a scrollbar depending on
+     whether the iframe is taller or shorter than the content. */
+  width: 100%;
 }
