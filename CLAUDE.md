@@ -14,7 +14,7 @@ There is no test suite, linter, or type checker configured in this project.
 
 ## What this is
 
-A single-page React app: a 12-question SaaS growth diagnostic quiz that scores the visitor across 6 growth categories, shows an overall score immediately, and gates the detailed action-step recommendations behind a lead-capture form (name/email/website/MRR/challenge). It's built to be embeddable in a WordPress page (iframe or single mount div) — see the flow comment at the top of `src/App.jsx`.
+A single-page React app: a 12-question SaaS growth diagnostic quiz that scores the visitor across 6 growth categories, shows an overall score immediately, and gates the detailed action-step recommendations behind a lead-capture form (name/email/website/MRR/challenge). The quiz starts immediately on load — there is no landing/intro step. It's built to be embeddable in a WordPress page (iframe or single mount div) — see the flow comment at the top of `src/App.jsx`.
 
 The full product spec — questions, exact scoring point tables, result copy, and MVP scope — lives in `spec/tool-plan.md`. Treat it as the source of truth: `src/data/questions.js`, `src/data/categories.js`, and `src/logic/scoring.js` are direct, verbatim implementations of that spec. If the two ever disagree, that's a bug to reconcile, not a reason to improvise.
 
@@ -22,7 +22,7 @@ The full product spec — questions, exact scoring point tables, result copy, an
 
 ## Architecture
 
-**State machine (`src/hooks/useAssessment.js`)** is the single source of truth for the app. It owns the current step (`landing` → `questions` → `result`), the current question page, all 12 answers, the computed result, and gate status, and exposes actions (`start`, `selectAnswer`, `goNext`, `goBack`, `unlockActionSteps`, `startOver`). `src/App.jsx` is a thin renderer that switches on `a.step` and passes props down — it has no logic of its own.
+**State machine (`src/hooks/useAssessment.js`)** is the single source of truth for the app. It owns the current step (`questions` → `result`; the quiz begins on `questions` immediately, no landing step), the current question page, all 12 answers, the computed result, and gate status, and exposes actions (`selectAnswer`, `goNext`, `goBack`, `unlockActionSteps`, `startOver`). `src/App.jsx` is a thin renderer that switches on `a.step` and passes props down — it has no logic of its own.
 
 **Two distinct persistence layers, don't conflate them:**
 - `src/lib/sessionStore.js` — transient in-progress state (step/page/answers/result) in `sessionStorage`, keyed with a 24h staleness guard. Lets a mid-quiz reload resume; closing the tab starts fresh. Wiped by `startOver`.

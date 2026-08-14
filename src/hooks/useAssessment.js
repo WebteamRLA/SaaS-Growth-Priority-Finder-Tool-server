@@ -5,8 +5,9 @@
 // cleared when the browser/tab closes), and only stores the completed lead when
 // the action-steps gate is unlocked.
 //
-// Flow: LANDING → QUESTIONS (5 per page) → RESULT (score shown immediately;
-// action steps gated behind the email form).
+// Flow: QUESTIONS (5 per page, shown immediately on load — no landing/intro
+// step) → RESULT (score shown immediately; action steps gated behind the
+// email form).
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -20,13 +21,12 @@ import { saveLead } from "../lib/leadStore.js";
 import { loadSession, saveSession, clearSession } from "../lib/sessionStore.js";
 
 export const STEPS = {
-  LANDING: "landing",
   QUESTIONS: "questions",
   RESULT: "result",
 };
 
 const FRESH_STATE = {
-  step: STEPS.LANDING,
+  step: STEPS.QUESTIONS,
   pageIndex: 0,
   answers: {}, // questionId -> optionId
   result: null, // computed once we reach RESULT
@@ -36,6 +36,11 @@ const FRESH_STATE = {
 
 function initialState() {
   const restored = loadSession();
+  // A session saved before this step existed (or otherwise pointing at the
+  // now-removed landing step) is treated as fresh rather than resumed.
+  if (restored && restored.step && restored.step !== STEPS.QUESTIONS && restored.step !== STEPS.RESULT) {
+    return { ...FRESH_STATE };
+  }
   return restored ? { ...FRESH_STATE, ...restored } : { ...FRESH_STATE };
 }
 
@@ -43,10 +48,20 @@ export function useAssessment() {
   const [state, setState] = useState(initialState);
   const { step, pageIndex, answers, result, contact, gateUnlocked } = state;
 
-  // Persist in-progress state on every change (except a pristine landing, so
-  // that "no saved state" genuinely means fresh).
+  // Fire the start event exactly once, only for a genuinely fresh session
+  // (nothing resumed from sessionStorage) — the assessment now begins
+  // immediately on mount instead of behind a "Start" button.
   useEffect(() => {
-    if (step === STEPS.LANDING && Object.keys(answers).length === 0) return;
+    if (step === STEPS.QUESTIONS && pageIndex === 0 && Object.keys(answers).length === 0) {
+      track(EVENTS.TOOL_START, { totalQuestions: TOTAL_QUESTIONS });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Persist in-progress state on every change (except a pristine first page,
+  // so that "no saved state" genuinely means fresh).
+  useEffect(() => {
+    if (step === STEPS.QUESTIONS && pageIndex === 0 && Object.keys(answers).length === 0) return;
     saveSession(state);
   }, [state]);
 
@@ -67,11 +82,6 @@ export function useAssessment() {
       : Math.round(
           (Object.keys(answers).length / TOTAL_QUESTIONS) * 100
         );
-
-  const start = useCallback(() => {
-    track(EVENTS.TOOL_START, { totalQuestions: TOTAL_QUESTIONS });
-    setState((s) => ({ ...s, step: STEPS.QUESTIONS, pageIndex: 0 }));
-  }, []);
 
   // Side effects (track/saveLead) live outside the setState updaters below —
   // React 18 Strict Mode intentionally invokes updater functions twice in
@@ -114,10 +124,7 @@ export function useAssessment() {
       if (s.step === STEPS.QUESTIONS && s.pageIndex > 0) {
         return { ...s, pageIndex: s.pageIndex - 1 };
       }
-      if (s.step === STEPS.QUESTIONS) {
-        return { ...s, step: STEPS.LANDING };
-      }
-      return s;
+      return s; // no page 0 → nothing to go back to
     });
   }, []);
 
@@ -167,7 +174,6 @@ export function useAssessment() {
     gateUnlocked,
     totalQuestions: TOTAL_QUESTIONS,
     // actions
-    start,
     selectAnswer,
     goNext,
     goBack,

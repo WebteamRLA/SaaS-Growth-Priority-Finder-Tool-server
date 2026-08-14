@@ -5,21 +5,20 @@
 // the parent page (see src/lib/iframeResize.js) so the host's iframe can be
 // resized to fit — the WordPress-side listener is a separate, non-code step.
 //
-// Flow: LANDING → QUESTIONS (5 per page) → RESULT (score shown immediately;
-// action steps gated behind the signup form). In-progress state is persisted to
-// sessionStorage by useAssessment, so a reload resumes where the visitor left
-// off, but closing the browser/tab starts a fresh assessment.
+// Flow: QUESTIONS (5 per page, shown immediately — no landing/intro step) →
+// RESULT (score shown immediately; action steps gated behind the signup
+// form). In-progress state is persisted to sessionStorage by useAssessment,
+// so a reload resumes where the visitor left off, but closing the
+// browser/tab starts a fresh assessment.
 
 import { useEffect } from "react";
 import Card from "./components/assessmentForm/Card.jsx";
 import { useAssessment, STEPS } from "./hooks/useAssessment.js";
-import LandingScreen from "./screens/LandingScreen.jsx";
 import QuestionScreen from "./screens/QuestionScreen.jsx";
 import ResultScreen from "./screens/ResultScreen.jsx";
 import { reportHeightToParent } from "./lib/iframeResize.js";
 
-// The landing step is embedded directly into the host page (no card/background
-// chrome). The questions and result steps blend the same way — no surrounding
+// The questions and result steps blend into the host page — no surrounding
 // page background/padding or footer — but the result step keeps its white
 // Card around the report content.
 export default function App() {
@@ -31,10 +30,6 @@ export default function App() {
   useEffect(() => {
     return reportHeightToParent();
   }, [a.step, a.pageIndex, a.gateUnlocked]);
-
-  if (a.step === STEPS.LANDING) {
-    return <LandingScreen onStart={a.start} />;
-  }
 
   if (a.step === STEPS.QUESTIONS) {
     return (

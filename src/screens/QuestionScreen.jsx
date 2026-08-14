@@ -86,9 +86,13 @@ export default function QuestionScreen({
       </div>
 
       <div className="mt-9 flex items-center justify-between gap-4">
-        <Button variant="secondary" onClick={onBack}>
-          ← Back
-        </Button>
+        {pageIndex > 0 ? (
+          <Button variant="secondary" onClick={onBack}>
+            ← Back
+          </Button>
+        ) : (
+          <span />
+        )}
         <div className="flex flex-col items-end gap-1.5">
           <Button onClick={onNext} disabled={!canProceed}>
             {isLastPage ? "See My Results →" : "Next →"}
