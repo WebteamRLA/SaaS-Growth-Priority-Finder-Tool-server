@@ -1,0 +1,115 @@
+// QuestionScreen.jsx
+// One PAGE of questions (5 per page; the last page has fewer). Styled with the
+// design export's numbered-question header and radio-dot option cards. Options
+// with more than 5 choices render 2-up on wider viewports.
+//
+// "Next" stays disabled until every question on the page is answered; "Back"
+// returns to the previous page without losing answers.
+
+import { useEffect, useRef } from "react";
+import ProgressBar from "../components/assessmentForm/ProgressBar.jsx";
+import OptionCard from "../components/assessmentForm/OptionCard.jsx";
+import Button from "../components/buttons/Button.jsx";
+
+export default function QuestionScreen({
+  pageQuestions,
+  pageIndex,
+  totalPages,
+  pageLabel,
+  pageStartNumber,
+  answers,
+  progress,
+  canProceed,
+  onSelect,
+  onNext,
+  onBack,
+  onStartOver,
+}) {
+  const isLastPage = pageIndex === totalPages - 1;
+  const topRef = useRef(null);
+
+  // "Next"/"Back" are clicked from the bottom of the page, so without this
+  // the visitor lands on the new page's questions already scrolled past —
+  // bring the page label/first question back into view on every page change.
+  useEffect(() => {
+    topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [pageIndex]);
+
+  return (
+    <div className="px-6 py-9 sm:px-12 sm:py-11">
+      <div ref={topRef} className="mb-4 flex items-baseline justify-between">
+        <div className="text-xs font-bold tracking-[0.1em] text-brand">
+          {pageLabel.toUpperCase()}
+        </div>
+        <span className="text-sm font-semibold text-muted">
+          {progress}% complete
+        </span>
+      </div>
+
+      <ProgressBar value={progress} />
+
+      <div className="mt-8 space-y-8">
+        {pageQuestions.map((question, i) => {
+          const number = pageStartNumber + i + 1;
+          const twoCol = question.options.length > 5;
+          return (
+            <div key={question.id}>
+              <div className="mb-4 flex items-start gap-3">
+                <span className="mt-0.5 inline-flex h-6 w-6 flex-none items-center justify-center rounded-full bg-brand-soft text-[13px] font-bold text-brand">
+                  {number}
+                </span>
+                <h2 className="text-lg font-bold leading-snug text-navy sm:text-xl">
+                  {question.text}
+                </h2>
+              </div>
+              <div
+                role="radiogroup"
+                aria-label={question.text}
+                className={
+                  twoCol
+                    ? "grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+                    : "grid grid-cols-1 gap-2.5"
+                }
+              >
+                {question.options.map((opt) => (
+                  <OptionCard
+                    key={opt.id}
+                    label={opt.label}
+                    selected={answers[question.id] === opt.id}
+                    onSelect={() => onSelect(question.id, opt.id)}
+                  />
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="mt-9 flex items-center justify-between gap-4">
+        <Button variant="secondary" onClick={onBack}>
+          ← Back
+        </Button>
+        <div className="flex flex-col items-end gap-1.5">
+          <Button onClick={onNext} disabled={!canProceed}>
+            {isLastPage ? "See My Results →" : "Next →"}
+          </Button>
+          {!canProceed && (
+            <span className="text-xs font-semibold text-danger">
+              Answer all questions on this page to continue
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div className="mt-6 border-t border-line pt-4 text-center">
+        <button
+          type="button"
+          onClick={onStartOver}
+          className="text-xs font-semibold text-muted hover:text-navy"
+        >
+          ↻ Start over
+        </button>
+      </div>
+    </div>
+  );
+}

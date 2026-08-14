@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+/* Design tokens lifted from the Claude Design export
+   (design-export/.../SaaS Growth Priority Finder.dc.html) */
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-canvas: #f4f6fb;
+  --color-hero: #eff8ff;
+  --color-navy: #091548;
+  --color-ink: #3a4568;
+  --color-muted: #6b7597;
+  --color-faint: #8b93ac;
+
+  --color-brand: #556cce;
+  --color-brand-tint: #f4f7ff;
+  --color-brand-soft: #e7edfb;
+
+  --color-accent: #f46300;
+  --color-accent-hover: #d95800;
+  --color-accent-soft: #fff0e6;
+  --color-accent-ring: #fbd9c2;
+
+  --color-line: #e3e9f7;
+  --color-line-strong: #dce3f2;
+  --color-line-hover: #9fb0e0;
+  --color-danger: #c24047;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--color-canvas);
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100vh;
+}
