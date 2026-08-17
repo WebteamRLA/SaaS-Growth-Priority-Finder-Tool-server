@@ -152,7 +152,7 @@ export default function ResultScreen({
             // an already-completed report doesn't just resume the stale one —
             // relabeled since this visitor has already converted, not restarting.
             <Button variant="secondary" onClick={onStartOver}>
-              Finish
+              Submit a New Response
             </Button>
           ) : (
             <button
