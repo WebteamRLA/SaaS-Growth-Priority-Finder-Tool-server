@@ -36,17 +36,25 @@ export default function QuestionScreen({
   }, [pageIndex]);
 
   return (
-    <div className="px-6 py-9 sm:px-12 sm:py-11">
-      <div ref={topRef} className="mb-4 flex items-baseline justify-between">
-        <div className="text-xs font-bold tracking-[0.1em] text-brand">
-          {pageLabel.toUpperCase()}
+    <div className="px-6 pb-9 sm:px-12 sm:pb-11">
+      {/* Sticky so the page/progress indicator stays visible while scrolling
+          through a long question page. Bleeds edge-to-edge (negative margin
+          cancelling the outer padding) so its background fully covers
+          whatever scrolls underneath it once stuck. */}
+      <div
+        ref={topRef}
+        className="sticky top-0 z-10 -mx-6 mb-4 bg-canvas/95 px-6 pb-3 pt-9 backdrop-blur-sm sm:-mx-12 sm:px-12 sm:pt-11"
+      >
+        <div className="mb-4 flex items-baseline justify-between">
+          <div className="text-xs font-bold tracking-[0.1em] text-brand">
+            {pageLabel.toUpperCase()}
+          </div>
+          <span className="text-sm font-semibold text-muted">
+            {progress}% complete
+          </span>
         </div>
-        <span className="text-sm font-semibold text-muted">
-          {progress}% complete
-        </span>
+        <ProgressBar value={progress} />
       </div>
-
-      <ProgressBar value={progress} />
 
       <div className="mt-8 space-y-8">
         {pageQuestions.map((question, i) => {
