@@ -37,14 +37,16 @@ export default function QuestionScreen({
 
   return (
     <div className="px-6 pb-9 sm:px-12 sm:pb-11">
+      {/* Plain (non-sticky) anchor for the scroll-to-top effect above — a
+          sticky element is always considered "in view" once stuck, so
+          scrollIntoView on it is a no-op; this anchor gives it something
+          real to scroll to. */}
+      <div ref={topRef} />
       {/* Sticky so the page/progress indicator stays visible while scrolling
           through a long question page. Bleeds edge-to-edge (negative margin
           cancelling the outer padding) so its background fully covers
           whatever scrolls underneath it once stuck. */}
-      <div
-        ref={topRef}
-        className="sticky top-0 z-10 -mx-6 mb-4 border-b border-navy/10 bg-white px-6 pb-3 pt-4 shadow-[0_2px_8px_rgba(9,21,72,0.06)] sm:-mx-12 sm:px-12 sm:pt-5"
-      >
+      <div className="sticky top-0 z-10 -mx-6 mb-4 border-b border-navy/10 bg-white px-6 pb-3 pt-4 shadow-[0_2px_8px_rgba(9,21,72,0.06)] sm:-mx-12 sm:px-12 sm:pt-5">
         <div className="mb-4 flex items-baseline justify-between">
           <div className="text-xs font-bold tracking-[0.1em] text-brand">
             {pageLabel.toUpperCase()}
