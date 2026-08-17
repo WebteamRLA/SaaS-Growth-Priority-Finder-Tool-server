@@ -43,7 +43,7 @@ export default function QuestionScreen({
           whatever scrolls underneath it once stuck. */}
       <div
         ref={topRef}
-        className="sticky top-0 z-10 -mx-6 mb-4 bg-canvas/95 px-6 pb-3 pt-9 backdrop-blur-sm sm:-mx-12 sm:px-12 sm:pt-11"
+        className="sticky top-0 z-10 -mx-6 mb-4 border-b border-navy/10 bg-white px-6 pb-3 pt-4 shadow-[0_2px_8px_rgba(9,21,72,0.06)] sm:-mx-12 sm:px-12 sm:pt-5"
       >
         <div className="mb-4 flex items-baseline justify-between">
           <div className="text-xs font-bold tracking-[0.1em] text-brand">
