@@ -11,7 +11,7 @@ export default function OptionCard({ label, selected, onSelect }) {
       aria-checked={selected}
       onClick={onSelect}
       className={[
-        "group flex w-full items-center gap-3 rounded-xl px-4 py-3.5 text-left transition-all duration-150",
+        "group flex w-full cursor-pointer items-center gap-3 rounded-xl px-4 py-3.5 text-left transition-all duration-150",
         "focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/30",
         selected
           ? "border-2 border-brand bg-brand-tint px-[15px] py-[13px] shadow-[0_2px_10px_rgba(85,108,206,0.14)]"

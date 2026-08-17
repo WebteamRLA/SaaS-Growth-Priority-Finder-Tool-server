@@ -109,7 +109,7 @@ export default function QuestionScreen({
         <button
           type="button"
           onClick={onStartOver}
-          className="text-xs font-semibold text-muted hover:text-navy"
+          className="cursor-pointer text-xs font-semibold text-muted hover:text-navy"
         >
           ↻ Start over
         </button>

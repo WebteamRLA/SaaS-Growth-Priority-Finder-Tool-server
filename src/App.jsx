@@ -57,7 +57,6 @@ export default function App() {
       <Card className="overflow-hidden">
         <ResultScreen
           result={a.result}
-          contact={a.contact}
           gateUnlocked={a.gateUnlocked}
           onUnlock={a.unlockActionSteps}
           onStartOver={a.startOver}

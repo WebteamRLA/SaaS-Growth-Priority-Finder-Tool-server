@@ -3,7 +3,7 @@
 // (outline). Orange = #F46300, hover #D95800, with the soft orange shadow.
 
 const base =
-  "inline-flex items-center justify-center font-sans font-bold rounded-xl transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:cursor-not-allowed";
+  "inline-flex items-center justify-center font-sans font-bold rounded-xl transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:cursor-not-allowed";
 
 const variants = {
   primary:
