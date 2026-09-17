@@ -148,7 +148,7 @@ export default function ResultScreen({
                 Get a free strategy call and we'll map your next 90 days of growth.
               </p>
               <div className="mt-5">
-                <Button onClick={handleBook} className="text-lg">
+                <Button onClick={handleBook} className="text-base sm:text-lg">
                   Book a Growth Strategy Call
                 </Button>
               </div>
