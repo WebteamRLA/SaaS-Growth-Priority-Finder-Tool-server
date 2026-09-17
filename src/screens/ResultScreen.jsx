@@ -37,11 +37,23 @@ export default function ResultScreen({
   const scoreTone =
     overall <= 40 ? "text-danger" : overall <= 70 ? "text-accent" : "text-brand";
 
+  const topRef = useRef(null);
+
+  // Same scroll-to-top treatment as QuestionScreen's page transitions: land
+  // at the top of the report the moment it appears (arriving from the last
+  // question), and again right after unlocking — otherwise the visitor stays
+  // scrolled down at the submit button's old position, right where the CTA
+  // ends up landing (see the click guard below).
+  useEffect(() => {
+    topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
+
   const [justUnlocked, setJustUnlocked] = useState(false);
   const wasUnlocked = useRef(gateUnlocked);
   useEffect(() => {
     if (gateUnlocked && !wasUnlocked.current) {
       setJustUnlocked(true);
+      topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       const t = setTimeout(() => setJustUnlocked(false), UNLOCK_CLICK_GUARD_MS);
       wasUnlocked.current = true;
       return () => clearTimeout(t);
@@ -57,7 +69,7 @@ export default function ResultScreen({
   }
 
   return (
-    <div className="px-6 py-9 sm:px-12 sm:py-11">
+    <div ref={topRef} className="px-6 py-9 sm:px-12 sm:py-11">
       {/* Header */}
       <div className="text-center">
         <span className="inline-block rounded-full border border-[#D6E4F5] bg-hero px-3.5 py-1.5 text-xs font-bold tracking-[0.06em] text-brand">
