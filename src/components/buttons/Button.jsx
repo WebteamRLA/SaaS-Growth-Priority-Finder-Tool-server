@@ -7,7 +7,7 @@ const base =
 
 const variants = {
   primary:
-    "bg-accent text-white px-7 py-3.5 text-base shadow-[0_6px_16px_rgba(244,99,0,0.26)] hover:bg-accent-hover disabled:opacity-45 disabled:shadow-none",
+    "bg-accent text-white px-4 py-3.5 text-base shadow-[0_6px_16px_rgba(244,99,0,0.26)] hover:bg-accent-hover disabled:opacity-45 disabled:shadow-none sm:px-7",
   secondary:
     "bg-white text-navy border border-line-strong px-6 py-3 text-base font-semibold hover:bg-hero hover:border-line-hover",
 };
