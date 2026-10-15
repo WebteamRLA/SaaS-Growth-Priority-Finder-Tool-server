@@ -17,7 +17,8 @@ const STORAGE_KEY = "sgpf.leads.v1";
 // Google Sheet. Its doPost() expects the payload shape built in
 // syncLeadToBackend() below; the sheet's columns are, in order:
 // Submit Date | Source Name | Full Name | Email | Company Website |
-// MRR Range | Bottleneck Category | Action Steps | Overall Score
+// MRR Range | Bottleneck Category | Action Steps | Overall Score |
+// Score Label | Recommended Focus
 const SHEET_WEBHOOK_URL =
   "https://script.google.com/macros/s/AKfycbyxVGvtNdY8eByB_KOCqF7_tnI8KdqoSZZ36t78nLhGo4Vy5lKoOuGlyuhhlUevPU4/exec";
 
@@ -84,6 +85,11 @@ export async function syncLeadToBackend(record) {
     bottleneck: record.result?.bottleneck?.name ?? "",
     actionSteps: (record.result?.bottleneck?.actionSteps ?? []).join("; "),
     overall: record.result?.overall ?? "",
+    // The same two strings the result screen renders: the caption under the
+    // score (overallMeaning) and the "Recommended next growth focus"
+    // paragraph (the bottleneck category's message).
+    scoreLabel: record.result?.overallMeaning ?? "",
+    recommendedFocus: record.result?.bottleneck?.message ?? "",
   };
 
   try {
