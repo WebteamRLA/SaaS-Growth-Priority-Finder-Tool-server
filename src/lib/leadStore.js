@@ -1,7 +1,7 @@
 // leadStore.js
-// Persists completed leads. localStorage is a local backup; the primary
-// record is a row appended to a Google Sheet via an Apps Script Web App (see
-// syncLeadToBackend below) — free, no third-party account or payment needed.
+// Persists completed leads. localStorage is a local backup; each lead is also
+// sent (see syncLeadToBackend below) to a Google Sheet via an Apps Script Web
+// App and to the SEO Dashboard's Form Submissions.
 //
 // A "lead" record:
 //   - contact:  { fullName, email, companyWebsite, mrrRange }
@@ -21,6 +21,13 @@ const STORAGE_KEY = "sgpf.leads.v1";
 // Score Label | Recommended Focus
 const SHEET_WEBHOOK_URL =
   "https://script.google.com/macros/s/AKfycbyxVGvtNdY8eByB_KOCqF7_tnI8KdqoSZZ36t78nLhGo4Vy5lKoOuGlyuhhlUevPU4/exec";
+
+// SEO Dashboard endpoint that adds the lead to Form Submissions as
+// "SaaS Growth Priority Finder". Public by design (no secret): the dashboard
+// only accepts requests from this tool's origin, listed in its
+// PRIORITY_FINDER_ORIGINS env var.
+const DASHBOARD_WEBHOOK_URL =
+  "https://seo.rightleftagency.com/api/leads/priority-finder";
 
 function readAll() {
   try {
@@ -68,16 +75,43 @@ export function getLeads() {
   return readAll();
 }
 
+/** A UUID for the dashboard's submission_id, made once per submitted lead. */
+function newSubmissionId() {
+  if (globalThis.crypto?.randomUUID) return crypto.randomUUID();
+  // Older browsers: an RFC 4122 v4 UUID from getRandomValues.
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
 /**
- * Send the lead to the Google Sheet via the Apps Script Web App. Fire-and-
- * forget: never throws, never blocks the result screen on a failed sync.
+ * POST a JSON body as text/plain without reading the response. text/plain
+ * keeps it a "simple" cross-origin request, so the browser sends it with no
+ * CORS preflight; the receiver parses the raw body as JSON. Never throws.
+ */
+async function postBeacon(url, body) {
+  try {
+    const json = JSON.stringify(body);
+    if (navigator.sendBeacon?.(url, new Blob([json], { type: "text/plain" }))) {
+      return;
+    }
+    await fetch(url, { method: "POST", mode: "no-cors", keepalive: true, body: json });
+  } catch {
+    // The network request may fail — the in-session result still renders.
+  }
+}
+
+/**
+ * Send the lead to the Google Sheet (Apps Script Web App) and to the SEO
+ * Dashboard's Form Submissions. Fire-and-forget: never throws, never blocks
+ * the result screen on a failed sync.
  * @param {object} record  the stored lead record
  */
 export async function syncLeadToBackend(record) {
-  if (!SHEET_WEBHOOK_URL) return;
-
-  const payload = {
-    sourceName: getSourceName(),
+  const sourceName = getSourceName();
+  const lead = {
     fullName: record.contact?.fullName ?? "",
     email: record.contact?.email ?? "",
     companyWebsite: record.contact?.companyWebsite ?? "",
@@ -92,24 +126,38 @@ export async function syncLeadToBackend(record) {
     recommendedFocus: record.result?.bottleneck?.message ?? "",
   };
 
-  try {
-    // The Apps Script Web App doesn't send CORS headers, so the response
-    // can't be read from the browser — sendBeacon fires the POST without
-    // needing to. It ignores Content-Type; doPost() reads the raw body.
-    if (navigator.sendBeacon) {
-      navigator.sendBeacon(
-        SHEET_WEBHOOK_URL,
-        new Blob([JSON.stringify(payload)], { type: "text/plain" })
-      );
-    } else {
-      await fetch(SHEET_WEBHOOK_URL, {
-        method: "POST",
-        mode: "no-cors",
-        body: JSON.stringify(payload),
-      });
-    }
-  } catch {
-    // Storage may be unavailable or the network request may fail — the
-    // in-session result still renders either way.
+  const jobs = [];
+
+  // Google Sheet: doPost() reads the raw body; it sends no CORS headers.
+  if (SHEET_WEBHOOK_URL) {
+    jobs.push(postBeacon(SHEET_WEBHOOK_URL, { sourceName, ...lead }));
   }
+
+  // SEO Dashboard › Form Submissions. The endpoint takes no secret: it only
+  // accepts this tool's own origin (PRIORITY_FINDER_ORIGINS on the dashboard)
+  // and fixes the form name server-side. Field names are the dashboard's
+  // allow-list; any other field is dropped there.
+  if (DASHBOARD_WEBHOOK_URL) {
+    jobs.push(
+      postBeacon(DASHBOARD_WEBHOOK_URL, {
+        submission_id: newSubmissionId(),
+        // Must be a full http(s) URL to fill "Sent from"; anything else is ignored.
+        source: sourceName || undefined,
+        submitted_at: record.createdAt,
+        fields: {
+          "Full Name": lead.fullName,
+          Email: lead.email,
+          "Company Website": lead.companyWebsite,
+          "MRR Range": lead.mrrRange,
+          "Overall Score": String(lead.overall),
+          "Score Label": lead.scoreLabel,
+          "Bottleneck Category": lead.bottleneck,
+          "Recommended Focus": lead.recommendedFocus,
+          "Action Steps": lead.actionSteps,
+        },
+      })
+    );
+  }
+
+  await Promise.all(jobs);
 }
