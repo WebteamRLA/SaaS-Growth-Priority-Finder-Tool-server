@@ -9,7 +9,7 @@
 //   - result:   the computed scoring result (overall, categoryScores, bottleneck)
 //   - meta:     { createdAt }
 
-import { getSourceName } from "./source.js";
+import { getReferrer, getSourceName, getUtmParams } from "./source.js";
 
 const STORAGE_KEY = "sgpf.leads.v1";
 
@@ -136,7 +136,9 @@ export async function syncLeadToBackend(record) {
   // SEO Dashboard › Form Submissions. The endpoint takes no secret: it only
   // accepts this tool's own origin (PRIORITY_FINDER_ORIGINS on the dashboard)
   // and fixes the form name server-side. Field names are the dashboard's
-  // allow-list; any other field is dropped there.
+  // allow-list; any other field is dropped there. The traffic-source fields
+  // use the same names as our Fluent Forms, so the dashboard treats them the
+  // same way (a "referrer" of google.com counts as Organic Search).
   if (DASHBOARD_WEBHOOK_URL) {
     jobs.push(
       postBeacon(DASHBOARD_WEBHOOK_URL, {
@@ -154,6 +156,8 @@ export async function syncLeadToBackend(record) {
           "Bottleneck Category": lead.bottleneck,
           "Recommended Focus": lead.recommendedFocus,
           "Action Steps": lead.actionSteps,
+          ...getUtmParams(),
+          referrer: getReferrer(),
         },
       })
     );
