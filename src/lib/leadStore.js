@@ -136,10 +136,13 @@ export async function syncLeadToBackend(record) {
   // SEO Dashboard › Form Submissions. The endpoint takes no secret: it only
   // accepts this tool's own origin (PRIORITY_FINDER_ORIGINS on the dashboard)
   // and fixes the form name server-side. Field names are the dashboard's
-  // allow-list; any other field is dropped there. The traffic-source fields
-  // use the same names as our Fluent Forms, so the dashboard treats them the
-  // same way (a "referrer" of google.com counts as Organic Search).
+  // allow-list; any other field is dropped there. With no "How did you find
+  // us?" answer, the dashboard sets the lead's Source from the UTM fields,
+  // then from Referrer (google.com → Organic Search, chatgpt.com → AI Search).
   if (DASHBOARD_WEBHOOK_URL) {
+    const utm = getUtmParams();
+    // The page the quiz was submitted on, when it is known as a full URL.
+    const landingPage = /^https?:\/\//.test(sourceName) ? sourceName : "";
     jobs.push(
       postBeacon(DASHBOARD_WEBHOOK_URL, {
         submission_id: newSubmissionId(),
@@ -156,8 +159,14 @@ export async function syncLeadToBackend(record) {
           "Bottleneck Category": lead.bottleneck,
           "Recommended Focus": lead.recommendedFocus,
           "Action Steps": lead.actionSteps,
-          ...getUtmParams(),
-          referrer: getReferrer(),
+          // Traffic source, under the names the dashboard's allow-list uses.
+          Referrer: getReferrer(),
+          "Landing Page": landingPage,
+          "UTM Source": utm.utm_source,
+          "UTM Medium": utm.utm_medium,
+          "UTM Campaign": utm.utm_campaign,
+          "UTM Term": utm.utm_term,
+          "UTM Content": utm.utm_content,
         },
       })
     );
